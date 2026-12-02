@@ -13,7 +13,7 @@ This workflow generates audio-conditioned, image-to-video content using LTX 2.3,
 - **Union Control:** Extracts motion and pose guidance from a real human reference video using DWPose. The reference controls movement rather than directly transferring the person's appearance. Canny is also available inside the reference subgraph.
 - **First and last frame conditioning:** Guides the generated subject's starting and ending appearance, composition, and actions.
 - **Audio-conditioned lip sync:** Encodes supplied speech audio with the LTX audio VAE, masks the audio latent against added noise, and uses a talking-head LoRA to improve lip synchronization to the supplied speech. The original uploaded audio is muxed into the final MP4.
-- **Automatic frame calculation and trimming:** Calculates the target frame count from audio duration and FPS, rounds the generation length to an LTX-compatible `8n + 1` count with additional margin, and removes surplus end frames.
+- **Automatic frame calculation and trimming:** Calculates the target frame count from audio duration and FPS, rounds the generation length to an LTX-compatible `8n + 1` count with additional margin, and removes surplus end frames to prevent dead footage after the speech ends.
 - **Two-stage generation:** Uses eight sampling steps followed by 2x latent spatial upscaling and three refinement steps, with tiled video decoding and memory cleanup.
 - **Final-frame export:** Saves an ending image for reuse in subsequent clips.
 
@@ -87,12 +87,13 @@ reference_slice_duration = (F + 0.25) / fps
 frames_to_skip = F - R
 ```
 
-`R` is the target output frame count and `F` is the intended generation frame count, including an additional nine-frame margin before rounding. The trimming node removes the difference to help align the output duration with the uploaded audio. The actual render length is derived from the sliced reference video, so matching FPS and sufficient source footage are important. The saved workflow also contains an empirical `F / 1.1` adjustment feeding last-frame guidance; this is retained from the original configuration and is not a general LTX requirement.
+`R` is the target output frame count and `F` is the intended generation frame count, including an additional nine-frame margin before rounding. Because LTX generates video in temporal increments of eight frames (plus the initial frame), the generated sequence can extend beyond the duration of the uploaded speech. These surplus frames can result in dead footage, where the audio has already ended but the character continues moving or appears to freeze. The trimming node dynamically removes the surplus end frames so the video ends as closely as possible to the uploaded audio duration. The actual render length is derived from the sliced reference video, so matching FPS and sufficient source footage are important. The saved workflow also contains an empirical `F / 1.1` adjustment feeding last-frame guidance; this is retained from the original configuration and is not a general LTX requirement.
 
 ### Why LTX 2.3?
 
-In my own testing, LTX 2.5 did not reliably synchronize the character's mouth movements to externally supplied speech encoded through the audio VAE. LTX 2.3 produced more reliable audio-conditioned lip sync for this particular workflow, which is why I use it here. Results depend on the inputs, models, and conditioning settings.
+In my own testing, the LTX 2.3 talking-head AV LoRA did not appear to work correctly with LTX 2.5. I also could not achieve reliable lip synchronization with LTX 2.5 on its own when conditioning the generation on externally supplied speech encoded through the audio VAE. Switching back to LTX 2.3 and using its talking-head LoRA produced reliable audio-conditioned lip sync in my workflow. This is an observation from my testing, rather than a claim that LTX 2.5 cannot support audio-conditioned lip sync in other configurations.
 
 ### Notes
 
 This is a reusable workflow template, not a bundled video generation application. Input media and prompts have intentionally been removed. Use reference footage, voices, and likenesses that you have permission to use, and disclose synthetic content where required. The workflow builds on existing ComfyUI and third-party model/node projects; their respective licenses apply.
+ve licenses apply.
