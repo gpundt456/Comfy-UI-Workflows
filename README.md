@@ -1,6 +1,6 @@
 # Comfy-UI-Workflows
 
-This is a collection of ComfyUI workflows that I use in content automation projects, with an emphasis on reusable AI video generation, motion conditioning, and audio synchronization.
+This is a collection of ComfyUI workflows that I use in content automation projects, with an emphasis on reusable AI image editing, video generation, motion conditioning, and audio synchronization.
 
 ## LTX 2.3 — Union Control, First/Last Frame & Input Audio
 
@@ -28,7 +28,7 @@ This workflow generates audio-conditioned, image-to-video content using LTX 2.3,
 | Positive prompt | Describe the character's movement, scene, expression and intended transition. |
 | Negative prompt | Optional constraints to reduce unwanted visual artifacts and motion. |
 
-For example, the first frame can show a character with empty hands, while the edited last frame shows the same character holding a product. A matching reference video can guide the motion of bringing the product into frame while the character speaks. The separate image-editing and text-to-speech workflows are not included in this JSON.
+For example, the first frame can show a character with empty hands, while the edited last frame shows the same character holding a product. A matching reference video can guide the motion of bringing the product into frame while the character speaks. The last-frame image can be created using the [Flux3 Klein Image Edit workflow](#flux3-klein--product-image-edit) described below. Text-to-speech generation is handled separately.
 
 ### Model requirements
 
@@ -96,4 +96,51 @@ In my own testing, the LTX 2.3 talking-head AV LoRA did not appear to work corre
 ### Notes
 
 This is a reusable workflow template, not a bundled video generation application. Input media and prompts have intentionally been removed. Use reference footage, voices, and likenesses that you have permission to use, and disclose synthetic content where required. The workflow builds on existing ComfyUI and third-party model/node projects; their respective licenses apply.
-ve licenses apply.
+
+## Flux3 Klein — Product Image Edit
+
+**Workflow:** [Flux3-Klein-Image-Edit.json](./Flux3-Klein-Image-Edit/Flux3-Klein-Image-Edit.json)
+
+This dual-reference image-editing workflow inserts a product into an existing AI influencer scene. I primarily use it to make an AI-generated influencer hold a cologne bottle toward the camera, while preserving the original character's identity, framing, clothing, background, and lighting. The supplied prompts are tailored to cologne bottles, but can be adapted to other products by changing the product description, grip, positioning, and negative prompt.
+
+The edited image can serve as the last-frame reference for the LTX 2.3 workflow above, allowing the character to bring the product into frame while speaking.
+
+### Features
+
+- **Dual-image conditioning:** Uses the original scene and a separate product photograph as reference images through `ReferenceMultiLatent`.
+- **Product integration:** Prompts guide natural hand positioning, perspective, contact shadows, and preservation of product shape, colors, and label details.
+- **Scene preservation:** Prompts aim to retain the subject's appearance, camera composition, and environmental lighting.
+- **Vertical output:** Generates at 1088 × 1920 using 50 sampling steps, CFG 3.5, and the Euler sampler.
+- **Memory management:** Includes image memory cleanup and VRAM offloading nodes.
+- **Standalone use:** Originally integrated into an n8n automation pipeline, this version uses standard ComfyUI image upload nodes and does not require n8n.
+
+### Required inputs
+
+| Input | Description |
+| --- | --- |
+| Reference image 0 — Influencer scene | Original image of the character in the desired scene. |
+| Reference image 1 — Product photo | Clear reference photograph of the product, ideally with its front label visible. |
+| Positive prompt | Included template; replace the subject, product, product description, and brand text placeholders. |
+| Negative prompt | Included template; adjust product-specific constraints as needed. |
+
+### Model requirements
+
+| Component | Filename | Suggested model directory |
+| --- | --- | --- |
+| Diffusion model | `flux3-image-klein-int8-convrot.safetensors` | `models/diffusion_models/` |
+| Text encoder | `qwen3vl_4b_fp8_scaled.safetensors` | `models/text_encoders/` |
+| VAE | `Flux3Kleinvae.safetensors` | `models/vae/` |
+
+Model weights are not included. Use a ComfyUI installation that supports the selected `flux3` text encoder type, `ReferenceMultiLatent`, and `EmptyFlux2LatentImage`. The workflow also uses the `FreeMemoryImage` and `VRAMCleanup` custom nodes (ComfyUI-FreeMemory and comfyui_memory_cleanup). Install missing dependencies before running.
+
+### How to use
+
+1. Import the workflow JSON into ComfyUI and install the required models and nodes.
+2. Upload the original scene into the first image loader and the product photo into the second.
+3. Replace `[SUBJECT]`, `[PRODUCT]`, `[PRODUCT DESCRIPTION]`, `[BRAND LINE 1]`, and `[BRAND LINE 2]` in the positive prompt. Adjust pronouns, scene details, and product-specific instructions to match your inputs.
+4. Adapt the negative prompt if using a product other than a cologne bottle.
+5. Queue the workflow and inspect the result for identity consistency, hand anatomy, and product details. Regenerate if necessary.
+6. Optionally use the edited image as the last frame in the LTX 2.3 video workflow.
+
+The included prompts are intended to guide the edit, not guarantee exact product lettering or perfect scene preservation.
+
