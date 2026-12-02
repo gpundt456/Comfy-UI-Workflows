@@ -1,0 +1,726 @@
+{
+  "last_node_id": 74,
+  "last_link_id": 16,
+  "nodes": [
+    {
+      "id": 63,
+      "type": "UNETLoader",
+      "pos": [
+        0,
+        0
+      ],
+      "size": [
+        380,
+        100
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            8
+          ]
+        }
+      ],
+      "title": "Load Diffusion Model",
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "flux3-image-klein-int8-convrot.safetensors",
+        "fp8_e4m3fn"
+      ]
+    },
+    {
+      "id": 62,
+      "type": "CLIPLoader",
+      "pos": [
+        0,
+        160
+      ],
+      "size": [
+        380,
+        130
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            1,
+            2
+          ]
+        }
+      ],
+      "title": "Load CLIP",
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_4b_fp8_scaled.safetensors",
+        "flux3",
+        "default"
+      ]
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        0,
+        350
+      ],
+      "size": [
+        380,
+        80
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            5,
+            12
+          ]
+        }
+      ],
+      "title": "Load VAE",
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "Flux3Kleinvae.safetensors"
+      ]
+    },
+    {
+      "id": 73,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        510
+      ],
+      "size": [
+        380,
+        350
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            6
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Reference 0 - Original influencer scene",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 74,
+      "type": "LoadImage",
+      "pos": [
+        0,
+        920
+      ],
+      "size": [
+        380,
+        350
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            7
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": []
+        }
+      ],
+      "title": "Reference 1 - Product image",
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 60,
+      "type": "CLIPTextEncode",
+      "pos": [
+        470,
+        0
+      ],
+      "size": [
+        550,
+        480
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 1
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "title": "Positive Prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "A vertical UGC phone selfie that is the same photo as <ref_image_0>, with one change: [SUBJECT] now holds [PRODUCT] from <ref_image_1> out toward the camera in his free hand, presenting it to the lens.\n\nEverything else from <ref_image_0> stays exactly as it is: the framing, crop, camera distance, aspect ratio, the size and position of his face, his exact facial identity, eye color, hair color and hairstyle, expression, outfit, background, luxury car interior, and lighting of the scene. The camera arm is the sleeved arm reaching toward the lens on the same side of the frame, with the same grip, angle, and sleeve. His skin keeps the exact same color, warmth, and complexion as <ref_image_0>, with visible pores, natural skin texture, subtle imperfections, natural color variation, and realistic highlights on the cheeks, forehead, and nose, like an unretouched phone photo. His hair keeps the exact same length, styling, individual strands, natural texture, and subtle flyaways. His facial structure, jawline, cheekbones, nose, lips, eyebrows, and any existing facial hair remain exactly as shown in <ref_image_0>. Do not beautify, exaggerate his masculinity, or alter his facial proportions. The whole image keeps the look of a real phone-camera photo: sharp focus across his face, hair, and product, fine natural sensor grain, and the same color grade, white balance, and contrast as <ref_image_0>.\n\nHis free arm, the one that is not holding the camera, bends at the elbow, with the forearm reaching forward toward the lens, slightly foreshortened, and staying on the same side of the image as its own shoulder. Whatever that hand was doing in <ref_image_0> (resting, gesturing, touching his collar, or adjusting his hair) is replaced by holding [PRODUCT]. He holds [PRODUCT] out like someone casually showing a cologne bottle to a friend, about halfway between his face and the lens, so it is clearly closer to the camera than his face. It sits at about eye-to-chin height on his side of the frame, offset to the side so that his eyes, nose, and mouth stay fully visible with open space between them and the bottle. Because it is held closer to the lens, [PRODUCT] appears about as tall as his face and takes up roughly a quarter of the frame height, so it is easy to recognize at a glance while his face, shoulders, outfit, and luxury car interior stay clearly visible around it. His face and [PRODUCT] are equally sharp.\n\nGrip: a relaxed, natural masculine hand hold, without exaggerated hand size or proportions. His fingers wrap around the lower part and the back of [PRODUCT] while his thumb rests on the lower side edge, with fingertips and short, natural, well-groomed fingernails visible at the edges. The hand and thumb orientation match the arm they belong to, with exactly five fingers of natural proportions and anatomically correct joints. No rings or unnecessary hand accessories. [PRODUCT] is held perfectly upright, its vertical axis parallel to the frame edges, seen straight on at its own height so the camera sees its front and neither its top nor its base. The front face with the label is turned squarely toward the lens, the label centered and facing straight at the camera. The entire silhouette from base to cap top is visible: the cap, collar, and shoulders sit clear above his fingers, with the hand holding only the lower half and the back.\n\n[PRODUCT] is an exact copy of the men's cologne bottle in <ref_image_1>: [PRODUCT DESCRIPTION]. Its brand text reads \"[BRAND LINE 1]\" with \"[BRAND LINE 2]\" beneath it, in the same lettering, size, and placement as <ref_image_1>, crisp, large, and readable. Every color on [PRODUCT] stays exactly as in <ref_image_1>: the glass keeps its original color and transparency, the metal parts keep their original finish and tone, and the lettering keeps its original color. The scene's light reaches [PRODUCT] only as brightness and shadow: the side facing the brightest light in the scene is slightly brighter, the opposite side falls into soft shade, glass and metal show small, soft, thin highlights along their edges and shoulders, his fingers cast a soft contact shadow on the bottle edges, and the bottle casts a faint soft shadow on his hand. The bottle has the same sharpness and photographic grain as his face, and the label area stays clear and readable."
+      ],
+      "widgets_values_named": {
+        "text": "A vertical UGC phone selfie that is the same photo as <ref_image_0>, with one change: [SUBJECT] now holds [PRODUCT] from <ref_image_1> out toward the camera in his free hand, presenting it to the lens.\n\nEverything else from <ref_image_0> stays exactly as it is: the framing, crop, camera distance, aspect ratio, the size and position of his face, his exact facial identity, eye color, hair color and hairstyle, expression, outfit, background, luxury car interior, and lighting of the scene. The camera arm is the sleeved arm reaching toward the lens on the same side of the frame, with the same grip, angle, and sleeve. His skin keeps the exact same color, warmth, and complexion as <ref_image_0>, with visible pores, natural skin texture, subtle imperfections, natural color variation, and realistic highlights on the cheeks, forehead, and nose, like an unretouched phone photo. His hair keeps the exact same length, styling, individual strands, natural texture, and subtle flyaways. His facial structure, jawline, cheekbones, nose, lips, eyebrows, and any existing facial hair remain exactly as shown in <ref_image_0>. Do not beautify, exaggerate his masculinity, or alter his facial proportions. The whole image keeps the look of a real phone-camera photo: sharp focus across his face, hair, and product, fine natural sensor grain, and the same color grade, white balance, and contrast as <ref_image_0>.\n\nHis free arm, the one that is not holding the camera, bends at the elbow, with the forearm reaching forward toward the lens, slightly foreshortened, and staying on the same side of the image as its own shoulder. Whatever that hand was doing in <ref_image_0> (resting, gesturing, touching his collar, or adjusting his hair) is replaced by holding [PRODUCT]. He holds [PRODUCT] out like someone casually showing a cologne bottle to a friend, about halfway between his face and the lens, so it is clearly closer to the camera than his face. It sits at about eye-to-chin height on his side of the frame, offset to the side so that his eyes, nose, and mouth stay fully visible with open space between them and the bottle. Because it is held closer to the lens, [PRODUCT] appears about as tall as his face and takes up roughly a quarter of the frame height, so it is easy to recognize at a glance while his face, shoulders, outfit, and luxury car interior stay clearly visible around it. His face and [PRODUCT] are equally sharp.\n\nGrip: a relaxed, natural masculine hand hold, without exaggerated hand size or proportions. His fingers wrap around the lower part and the back of [PRODUCT] while his thumb rests on the lower side edge, with fingertips and short, natural, well-groomed fingernails visible at the edges. The hand and thumb orientation match the arm they belong to, with exactly five fingers of natural proportions and anatomically correct joints. No rings or unnecessary hand accessories. [PRODUCT] is held perfectly upright, its vertical axis parallel to the frame edges, seen straight on at its own height so the camera sees its front and neither its top nor its base. The front face with the label is turned squarely toward the lens, the label centered and facing straight at the camera. The entire silhouette from base to cap top is visible: the cap, collar, and shoulders sit clear above his fingers, with the hand holding only the lower half and the back.\n\n[PRODUCT] is an exact copy of the men's cologne bottle in <ref_image_1>: [PRODUCT DESCRIPTION]. Its brand text reads \"[BRAND LINE 1]\" with \"[BRAND LINE 2]\" beneath it, in the same lettering, size, and placement as <ref_image_1>, crisp, large, and readable. Every color on [PRODUCT] stays exactly as in <ref_image_1>: the glass keeps its original color and transparency, the metal parts keep their original finish and tone, and the lettering keeps its original color. The scene's light reaches [PRODUCT] only as brightness and shadow: the side facing the brightest light in the scene is slightly brighter, the opposite side falls into soft shade, glass and metal show small, soft, thin highlights along their edges and shoulders, his fingers cast a soft contact shadow on the bottle edges, and the bottle casts a faint soft shadow on his hand. The bottle has the same sharpness and photographic grain as his face, and the label area stays clear and readable."
+      }
+    },
+    {
+      "id": 58,
+      "type": "CLIPTextEncode",
+      "pos": [
+        470,
+        550
+      ],
+      "size": [
+        550,
+        480
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            4
+          ]
+        }
+      ],
+      "title": "Negative Prompt",
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "zoomed-in tighter crop, enlarged face filling the frame, changed camera distance, airbrushed plastic skin, waxy smooth skin, beauty-filter skin, soft blurry face, smeared hair strands, blurred hair, paler pinkish skin tone, changed skin color, oversaturated skin, heavy shallow depth of field, blurred background, tilted bottle, bottle leaning sideways, upside-down bottle, bottle showing its base, bottle seen from above, bottle seen from below, fingers covering the cap, thumb covering the cap, hand covering the collar, bottle cropped by the hand, bottle held at the same distance as her face, bottle held far from the camera, small distant bottle, bottle smaller than her face, bottle pressed against the lens, bottle filling the frame, bottle blocking her face, bottle much larger than her face, tiny label, bottle recolored, bottle glass tinted to match the room, bottle metal tinted warm gold or copper, bottle with a different cap shape, bottle with a different collar or shoulder shape, garbled label lettering, misspelled second line of label text, studio-lit glowing bottle, flat evenly lit bottle, bottle pasted on like a sticker, bottle lit from a different direction than her face, bottle floating over the hand with a cutout look, holding the top of the bottle, bottle covering the face, bottle overlapping the mouth or eyes, bottle with wrong shape, wrong label, altered brand text, misspelled brand text, blown-out reflections on the bottle, whitened glass, mirror reflection of window or ceiling light on the label, six fingers, seven fingers, extra finger, fused fingers, hand with only four fingers, deformed hand, hand attached to the wrong arm, mirrored or swapped hand, arm crossing the body, arm crossing in front of the face, extra limbs, camera arm turned into a leg or knee, changed hair color, changed eye color, changed outfit, changed background, changed lighting"
+      ],
+      "widgets_values_named": {
+        "text": "zoomed-in tighter crop, enlarged face filling the frame, changed camera distance, airbrushed plastic skin, waxy smooth skin, beauty-filter skin, soft blurry face, smeared hair strands, blurred hair, paler pinkish skin tone, changed skin color, oversaturated skin, heavy shallow depth of field, blurred background, tilted bottle, bottle leaning sideways, upside-down bottle, bottle showing its base, bottle seen from above, bottle seen from below, fingers covering the cap, thumb covering the cap, hand covering the collar, bottle cropped by the hand, bottle held at the same distance as her face, bottle held far from the camera, small distant bottle, bottle smaller than her face, bottle pressed against the lens, bottle filling the frame, bottle blocking her face, bottle much larger than her face, tiny label, bottle recolored, bottle glass tinted to match the room, bottle metal tinted warm gold or copper, bottle with a different cap shape, bottle with a different collar or shoulder shape, garbled label lettering, misspelled second line of label text, studio-lit glowing bottle, flat evenly lit bottle, bottle pasted on like a sticker, bottle lit from a different direction than her face, bottle floating over the hand with a cutout look, holding the top of the bottle, bottle covering the face, bottle overlapping the mouth or eyes, bottle with wrong shape, wrong label, altered brand text, misspelled brand text, blown-out reflections on the bottle, whitened glass, mirror reflection of window or ceiling light on the label, six fingers, seven fingers, extra finger, fused fingers, hand with only four fingers, deformed hand, hand attached to the wrong arm, mirrored or swapped hand, arm crossing the body, arm crossing in front of the face, extra limbs, camera arm turned into a leg or knee, changed hair color, changed eye color, changed outfit, changed background, changed lighting"
+      }
+    },
+    {
+      "id": 17,
+      "type": "ReferenceMultiLatent",
+      "pos": [
+        1110,
+        320
+      ],
+      "size": [
+        340,
+        240
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 3
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 4
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 5
+        },
+        {
+          "name": "images.image0",
+          "type": "IMAGE",
+          "link": 6
+        },
+        {
+          "name": "images.image1",
+          "type": "IMAGE",
+          "link": 7
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            9
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": [
+            16
+          ]
+        }
+      ],
+      "title": "Set Reference Multi Latent",
+      "properties": {
+        "Node name for S&R": "ReferenceMultiLatent"
+      },
+      "widgets_values": [
+        "resize",
+        1
+      ],
+      "widgets_values_named": {
+        "resolution": "resize",
+        "resolution.megapixels": 1
+      }
+    },
+    {
+      "id": 44,
+      "type": "EmptyFlux2LatentImage",
+      "pos": [
+        1110,
+        660
+      ],
+      "size": [
+        340,
+        130
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "title": "Empty Flux 2 Latent",
+      "properties": {
+        "Node name for S&R": "EmptyFlux2LatentImage"
+      },
+      "widgets_values": [
+        1088,
+        1920,
+        1
+      ]
+    },
+    {
+      "id": 7,
+      "type": "KSampler",
+      "pos": [
+        1540,
+        0
+      ],
+      "size": [
+        320,
+        300
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 8
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 16
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            11
+          ]
+        }
+      ],
+      "title": "KSampler",
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        42,
+        "randomize",
+        50,
+        3.5,
+        "euler",
+        "simple",
+        1
+      ]
+    },
+    {
+      "id": 8,
+      "type": "VAEDecode",
+      "pos": [
+        1940,
+        0
+      ],
+      "size": [
+        260,
+        80
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 11
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            13
+          ]
+        }
+      ],
+      "title": "VAE Decode",
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      },
+      "widgets_values": []
+    },
+    {
+      "id": 66,
+      "type": "FreeMemoryImage",
+      "pos": [
+        1940,
+        150
+      ],
+      "size": [
+        260,
+        90
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 13
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "title": "Free Memory (Image)",
+      "properties": {
+        "Node name for S&R": "FreeMemoryImage"
+      },
+      "widgets_values": [
+        true
+      ]
+    },
+    {
+      "id": 67,
+      "type": "VRAMCleanup",
+      "pos": [
+        1940,
+        310
+      ],
+      "size": [
+        260,
+        110
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "anything",
+          "type": "*",
+          "link": 14
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "*",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "title": "VRAM Cleanup",
+      "properties": {
+        "Node name for S&R": "VRAMCleanup"
+      },
+      "widgets_values": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": 9,
+      "type": "SaveImage",
+      "pos": [
+        2290,
+        0
+      ],
+      "size": [
+        420,
+        650
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [],
+      "title": "Save Image",
+      "properties": {
+        "Node name for S&R": "SaveImage"
+      },
+      "widgets_values": [
+        "Flux3_Product_Edit"
+      ]
+    }
+  ],
+  "links": [
+    [
+      1,
+      62,
+      0,
+      60,
+      0,
+      "CLIP"
+    ],
+    [
+      2,
+      62,
+      0,
+      58,
+      0,
+      "CLIP"
+    ],
+    [
+      3,
+      60,
+      0,
+      17,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      4,
+      58,
+      0,
+      17,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      5,
+      3,
+      0,
+      17,
+      2,
+      "VAE"
+    ],
+    [
+      6,
+      73,
+      0,
+      17,
+      3,
+      "IMAGE"
+    ],
+    [
+      7,
+      74,
+      0,
+      17,
+      4,
+      "IMAGE"
+    ],
+    [
+      8,
+      63,
+      0,
+      7,
+      0,
+      "MODEL"
+    ],
+    [
+      9,
+      17,
+      0,
+      7,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      44,
+      0,
+      7,
+      3,
+      "LATENT"
+    ],
+    [
+      11,
+      7,
+      0,
+      8,
+      0,
+      "LATENT"
+    ],
+    [
+      12,
+      3,
+      0,
+      8,
+      1,
+      "VAE"
+    ],
+    [
+      13,
+      8,
+      0,
+      66,
+      0,
+      "IMAGE"
+    ],
+    [
+      14,
+      66,
+      0,
+      67,
+      0,
+      "IMAGE"
+    ],
+    [
+      15,
+      67,
+      0,
+      9,
+      0,
+      "*"
+    ],
+    [
+      16,
+      17,
+      1,
+      7,
+      2,
+      "CONDITIONING"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.6,
+      "offset": [
+        30,
+        50
+      ]
+    }
+  },
+  "version": 0.4
+}
