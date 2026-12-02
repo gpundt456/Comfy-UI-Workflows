@@ -4,7 +4,7 @@ This is a collection of ComfyUI workflows that I use in content automation proje
 
 ## LTX 2.3 — Union Control, First/Last Frame & Input Audio
 
-**Workflow:** [LTX-2.3-Union-Control-FLF-Audio.json](./LTX-2.3-Union-Control-FLF-Audio.json)
+**Workflow:** [LTX-2.3-Union-Control-FLF-Audio.json](./LTX-2.3-Union-Control-FLF-Audio/LTX-2.3-Union-Control-FLF-Audio.json)
 
 This workflow generates audio-conditioned, image-to-video content using LTX 2.3, human motion references, and first/last-frame conditioning. It was designed with vertical, TikTok-style AI influencer videos and short-form product demonstrations in mind.
 
