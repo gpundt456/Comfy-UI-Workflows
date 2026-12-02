@@ -1,6 +1,6 @@
 # Comfy-UI-Workflows
 
-This is a collection of ComfyUI workflows that I use in content automation projects, with an emphasis on reusable AI image editing, video generation, motion conditioning, and audio synchronization.
+This is a collection of ComfyUI workflows that I use in content automation projects, with an emphasis on reusable AI image editing, video generation, motion conditioning, speech synthesis, and audio synchronization.
 
 ## LTX 2.3 — Union Control, First/Last Frame & Input Audio
 
@@ -28,7 +28,7 @@ This workflow generates audio-conditioned, image-to-video content using LTX 2.3,
 | Positive prompt | Describe the character's movement, scene, expression and intended transition. |
 | Negative prompt | Optional constraints to reduce unwanted visual artifacts and motion. |
 
-For example, the first frame can show a character with empty hands, while the edited last frame shows the same character holding a product. A matching reference video can guide the motion of bringing the product into frame while the character speaks. The last-frame image can be created using the [Flux3 Klein Image Edit workflow](#flux3-klein--product-image-edit) described below. Text-to-speech generation is handled separately.
+For example, the first frame can show a character with empty hands, while the edited last frame shows the same character holding a product. A matching reference video can guide the motion of bringing the product into frame while the character speaks. The last-frame image can be created using the [Flux3 Klein Image Edit workflow](#flux3-klein--product-image-edit) described below. Speech audio can be generated using the [Qwen3-TTS workflow](#qwen3-tts--voice-clone--speech-generation) described below.
 
 ### Model requirements
 
@@ -143,4 +143,50 @@ Model weights are not included. Use a ComfyUI installation that supports the sel
 6. Optionally use the edited image as the last frame in the LTX 2.3 video workflow.
 
 The included prompts are intended to guide the edit, not guarantee exact product lettering or perfect scene preservation.
+
+
+## Qwen3-TTS — Voice Clone & Speech Generation
+
+**Workflow:** [Qwen3-TTS-Voice-Clone.json](./Qwen3-TTS-Voice-Clone/Qwen3-TTS-Voice-Clone.json)
+
+This workflow generates speech from text using Qwen3-TTS and a reference voice recording. Although the standalone workflow is relatively simple, I use it frequently as a reusable audio generation component in my n8n AI content automation pipelines. Generated voiceovers can be passed into the LTX 2.3 Union Control workflow for audio-conditioned lip synchronization in short-form videos.
+
+### Features
+
+- **Reference-based voice cloning:** Conditions speech generation on an uploaded voice recording and its transcript.
+- **Text-to-speech generation:** Converts a supplied script into spoken audio using the Qwen3-TTS 1.7B model.
+- **Local execution and memory management:** Uses BF16 precision, SDPA attention, and automatic model unloading after generation to help free memory for subsequent workflow stages.
+- **Audio export:** Saves generated speech as a 320 kbps MP3 file for use in downstream workflows.
+- **Automation integration:** Can be called from n8n through the ComfyUI API as part of a larger content generation pipeline. The published version can also be run manually in ComfyUI without n8n.
+
+### Required inputs
+
+| Input | Description |
+| --- | --- |
+| Reference audio | A clear speech recording of a voice you have permission to reproduce. |
+| Reference text | An accurate transcript of the uploaded reference recording. |
+| Target text | The new script that the generated voice should speak. |
+
+### Model and node requirements
+
+| Component | Requirement |
+| --- | --- |
+| Model | Qwen3-TTS 1.7B (voice-cloning configuration) |
+| Custom node package | `qwen3-tts-comfyui` (saved version: `1.0.6`) |
+| Voice cloning node | `FB_Qwen3TTSVoiceClone` |
+| Precision | BF16 |
+| Attention | SDPA |
+| Output | MP3, 320 kbps |
+
+Install the custom node package and its dependencies using ComfyUI Manager or the package's installation instructions. The workflow selects the 1.7B model through the node's model selector rather than specifying a standalone weight filename. Model weights are not included in this repository; follow the node package's model setup instructions.
+
+### How to use
+
+1. Import the workflow JSON into ComfyUI and install any missing dependencies.
+2. Upload the reference voice recording into the Load Audio node.
+3. Enter the matching transcript in the reference text field and the new script in the target text field.
+4. Queue the workflow to generate and save the speech audio.
+5. Optionally pass the MP3 into the LTX 2.3 workflow as the input audio for lip-synchronized video generation.
+
+The reference audio filename and both text fields have been cleared from the published template. Only reproduce voices with appropriate permission and disclose synthetic audio where required.
 
